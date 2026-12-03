@@ -1,181 +1,71 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HASSAN FIRE - FULL GAME</title>
+<title>HASSAN AI - Your Assistant</title>
 <style>
-body{margin:0;overflow:hidden;background:#000;font-family:Arial;color:#fff}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:10}
-.card{background:rgba(0,0,0,.65);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)}
-#hpBar{width:180px;height:14px;background:#222;border-radius:8px;overflow:hidden} #hpFill{height:100%;background:linear-gradient(90deg,#00ff88,#00ff00);width:100%}
-#arBar{width:180px;height:8px;background:#222;border-radius:8px;overflow:hidden;margin-top:4px} #arFill{height:100%;background:#00ccff;width:100%}
-#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;z-index:10;text-shadow:0 0 5px #000}
-#cross2{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:100px;height:100px;border:2px solid rgba(255,255,255,.4);border-radius:50%;z-index:9}
-#killfeed{position:fixed;top:105px;left:10px;z-index:10;font-weight:700;text-shadow:1px 1px 2px #000}
-#minimap{position:fixed;top:105px;right:10px;width:130px;height:130px;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:12px;z-index:10}
-#msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 18px;border-radius:20px;z-index:10;font-size:13px}
-#start{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.95)),url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200');background-size:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
-#start h1{font-size:52px;color:#ffcc00;margin:0;text-shadow:0 5px 0 #000,0 0 35px #ffcc00}
-#start button{padding:17px 55px;background:linear-gradient(#ffe600,#ff9900);border:0;border-radius:35px;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #994400}
-.badge{background:#ffcc00;color:#000;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:900}
-#damage{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 50%,rgba(255,0,0,.6) 100%);opacity:0;z-index:15}
+body{margin:0;background:#020617;color:#fff;font-family:Arial;overflow:hidden}
+.top{padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:900} .logo b{color:#00e5ff}
+#circle{width:150px;height:150px;border-radius:50%;margin:25px auto;background:radial-gradient(circle,#00e5ff,#0055ff);display:flex;align-items:center;justify-content:center;font-size:55px;box-shadow:0 0 50px #00e5ff;animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+#chat{height:38vh;overflow:auto;padding:0 16px}
+.msg{padding:10px 14px;border-radius:16px;margin:8px 0;max-width:85%;line-height:1.4}
+.me{background:#00e5ff;color:#000;margin-left:auto}
+.ai{background:#1e293b}
+.inputRow{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:12px;background:#0f172a}
+.inputRow input{flex:1;padding:13px;border-radius:25px;border:0;outline:none;font-size:16px}
+.inputRow button{width:50px;height:50px;border-radius:50%;border:0;font-size:20px;cursor:pointer}
+#micBtn{background:#ffcc00} #sendBtn{background:#00e5ff}
+.quick{display:flex;gap:8px;padding:0 16px;overflow:auto;white-space:nowrap}
+.quick button{padding:8px 14px;border-radius:20px;border:1px solid #333;background:#1e293b;color:#fff}
 </style></head><body>
-<div id="damage"></div>
-<div id="hud">
-<div class="card">❤️ <span id="hpT">100</span> <div id="hpBar"><div id="hpFill"></div></div>🛡️ <div id="arBar"><div id="arFill"></div></div>🔫 <span id="gunN">AK-47</span> | گولی: <span id="ammo">30</span> / 30 | <span style="color:#ffcc00">R = Reload</span></div>
-<div class="card" style="text-align:center">KILLS<br><span id="kills" style="font-size:26px;color:#ffcc00">0</span></div>
-<div class="card">👥 <span id="alive">21</span> ALIVE<br>📍 BERMUDA | ⏱️ <span id="timer">03:00</span></div>
+<div class="top"><div class="logo">🤖 HASSAN <b>AI</b></div><div>● Online</div></div>
+<div id="circle">🤖</div>
+<div style="text-align:center"><h2 style="margin:0">Assalam-o-Alaikum Hassan!</h2><p style="color:#aaa">Main tumhara Personal AI Assistant hun</p></div>
+<div class="quick">
+<button onclick="ask('time batao')">⏰ Time</button>
+<button onclick="ask('joke sunao')">😂 Joke</button>
+<button onclick="ask('mera naam kya hai')">👤 Mera Naam</button>
+<button onclick="ask('game banao')">🎮 Game</button>
+<button onclick="ask('moti batao')">💡 Motivation</button>
 </div>
-<div id="killfeed"></div>
-<canvas id="mini" width="130" height="130" style="position:fixed;top:105px;right:10px;z-index:11;border-radius:12px"></canvas>
-<div id="cross">+</div><div id="cross2"></div>
-<div id="msg">WASD = چلو | Mouse = دیکھو | Click = گولی | Shift = بھاگو | Space = کودو</div>
-<div id="start"><span class="badge">🔥 FULL GAME • 3D • BATTLE ROYALE 🔥</span><h1>HASSAN FIRE</h1><p style="font-size:20px">FULL GAME - LAST MAN STANDING</p><p>20 Enemies • Zone • Airdrop • Headshot • Booyah</p><button onclick="startGame()">▶ PLAY - FULL GAME</button><p style="font-size:13px">PC پر کھیلو | Click کر کے Mouse Lock کرو</p></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="chat"><div class="msg ai">Hello Hassan! Main tumhara AI hun. Neeche likho ya Mic dabake bolo. Main tumhari har baat ka jawab dunga.</div></div>
+<div class="inputRow"><button id="micBtn" onclick="listen()">🎤</button><input id="inp" placeholder="Hassan AI se kuch pucho..." onkeydown="if(event.key==='Enter')send()"><button id="sendBtn" onclick="send()">➤</button></div>
 <script>
-let scene,camera,renderer,enemies=[],bullets=[],drops=[],health=100,armor=100,ammo=30,kills=0,keys={},yaw=0,pitch=0,started=false,zone={x:0,z:0,r:95},timeLeft=180,canShoot=true,velocityY=0,isGrounded=true;
-let mini=document.getElementById('mini'), mctx=mini.getContext('2d');
-function startGame(){
-  document.getElementById('start').style.display='none';
-  scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb); scene.fog=new THREE.Fog(0x87ceeb,25,130);
-  camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,400); camera.position.set(0,2,12);
-  renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.appendChild(renderer.domElement);
-  let sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(40,60,30); sun.castShadow=true; sun.shadow.camera.left=-100; sun.shadow.camera.right=100; sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100; scene.add(sun); scene.add(new THREE.AmbientLight(0xffffff,0.55));
-  // Ground
-  let ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220), new THREE.MeshLambertMaterial({color:0x4a8a2e})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
-  // Roads
-  [[0,0,220,9],[0,0,9,220]].forEach(r=>{let m=new THREE.Mesh(new THREE.BoxGeometry(r[2],0.1,r[3]), new THREE.MeshLambertMaterial({color:0x333333})); m.position.set(r[0],0.05,r[1]); scene.add(m);});
-  // Houses
-  window.houses=[];
-  for(let i=0;i<15;i++){let x=-95+Math.random()*190, z=-95+Math.random()*190; if(Math.abs(x)<15&&Math.abs(z)<15) continue; let h=new THREE.Mesh(new THREE.BoxGeometry(9,5,9), new THREE.MeshLambertMaterial({color:[0xf0c080,0xc9b8ff,0x9ad1ff,0xffb3c1,0xb8ffb8][i%5]})); h.position.set(x,2.5,z); h.castShadow=true; h.receiveShadow=true; scene.add(h); window.houses.push(h); let roof=new THREE.Mesh(new THREE.ConeGeometry(7,3.5,4), new THREE.MeshLambertMaterial({color:0x8b0000})); roof.position.set(x,6.7,z); roof.rotation.y=Math.PI/4; roof.castShadow=true; scene.add(roof); let door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.8,0.2), new THREE.MeshLambertMaterial({color:0x4a2400})); door.position.set(x,1.4,z+4.6); scene.add(door);}
-  // Trees
-  for(let i=0;i<60;i++){let x=-105+Math.random()*210, z=-105+Math.random()*210; let trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,3.5), new THREE.MeshLambertMaterial({color:0x5a2e12})); trunk.position.set(x,1.7,z); trunk.castShadow=true; scene.add(trunk); let leaves=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,8), new THREE.MeshLambertMaterial({color:0x1e6a1e})); leaves.position.set(x,5,z); leaves.castShadow=true; scene.add(leaves);}
-  // Crates / Airdrops
-  for(let i=0;i<8;i++){let c=new THREE.Mesh(new THREE.BoxGeometry(2,2,2), new THREE.MeshLambertMaterial({color:0xffcc00})); c.position.set(-80+Math.random()*160,1,-80+Math.random()*160); c.castShadow=true; scene.add(c); drops.push(c);}
-  // Enemies
-  for(let i=0;i<20;i++){let g=new THREE.Group(); let body=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.9,0.6), new THREE.MeshLambertMaterial({color:[0xff3300,0x0099ff,0xff2e88,0x22cc22][i%4]})); body.position.y=1; body.castShadow=true; g.add(body); let head=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,10), new THREE.MeshLambertMaterial({color:0xffcc99})); head.position.y=2.5; g.add(head); let helmet=new THREE.Mesh(new THREE.SphereGeometry(0.58,10,10,0,Math.PI*2,0,Math.PI/2), new THREE.MeshLambertMaterial({color:0x222222})); helmet.position.y=2.55; g.add(helmet); let gun=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.15,1.6), new THREE.MeshLambertMaterial({color:0x111111})); gun.position.set(0.5,1.2,1); g.add(gun); let x=-90+Math.random()*180, z=-90+Math.random()*180; g.position.set(x,0,z); g.userData={hp:100,alive:true}; scene.add(g); enemies.push(g);}
-  // Gun View
-  let gunView=new THREE.Group(); let g1=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.28,1), new THREE.MeshBasicMaterial({color:0x111111})); gunView.add(g1); let g2=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.1,0.4), new THREE.MeshBasicMaterial({color:0xffcc00})); g2.position.set(0,0,-0.7); gunView.add(g2); gunView.position.set(0.35,-0.38,-0.9); camera.add(gunView); scene.add(camera);
-  window.gunView=gunView;
-  document.body.addEventListener('mousemove',e=>{if(!started)return; yaw-=e.movementX*0.0022; pitch-=e.movementY*0.0022; pitch=Math.max(-1.3,Math.min(1.3,pitch));});
-  renderer.domElement.requestPointerLock(); started=true;
-  document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key.toLowerCase()=='r') reload(); if(e.code=='Space'&&isGrounded){velocityY=0.18; isGrounded=false;}});
-  document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-  document.addEventListener('click',()=>{if(started) shoot();});
-  setInterval(()=>{if(!started)return; timeLeft--; let m=Math.floor(timeLeft/60), s=timeLeft%60; document.getElementById('timer').innerText=`0${m}:${s<10?'0'+s:s}`; zone.r-=1.2; if(zone.r<15)zone.r=15; let d=Math.sqrt(camera.position.x**2+camera.position.z**2); if(d>zone.r){takeDamage(0.6);} if(timeLeft<=0){endGame(false);}},1000);
-  loop();
+let chat=document.getElementById('chat');
+function speak(t){let u=new SpeechSynthesisUtterance(t); u.lang='ur-PK'; u.rate=1; speechSynthesis.speak(u);}
+function addMsg(t,who){let d=document.createElement('div'); d.className='msg '+who; d.innerText=t; chat.appendChild(d); chat.scrollTop=chat.scrollHeight;}
+function ask(q){document.getElementById('inp').value=q; send();}
+function send(){
+  let q=document.getElementById('inp').value.trim(); if(!q) return;
+  addMsg(q,'me'); document.getElementById('inp').value='';
+  setTimeout(()=>{
+    let a=getReply(q.toLowerCase());
+    addMsg(a,'ai'); speak(a);
+  },400);
 }
-function reload(){if(ammo==30)return; document.getElementById('msg').innerText='🔄 Reloading...'; setTimeout(()=>{ammo=30; document.getElementById('ammo').innerText=ammo; document.getElementById('msg').innerText='WASD = چلو | Mouse = دیکھو | Click = گولی';},700);}
-function takeDamage(v){health-=v; document.getElementById('hpT').innerText=Math.floor(health); document.getElementById('hpFill').style.width=health+'%'; document.getElementById('damage').style.opacity=0.7; setTimeout(()=>document.getElementById('damage').style.opacity=0,150); if(health<=0) endGame(false);}
-function shoot(){
-  if(!canShoot||ammo<=0){if(ammo<=0) reload(); return;} ammo--; document.getElementById('ammo').innerText=ammo; canShoot=false; setTimeout(()=>canShoot=true,130);
-  window.gunView.position.z=-0.7; setTimeout(()=>window.gunView.position.z=-0.9,60);
-  let b=new THREE.Mesh(new THREE.SphereGeometry(0.12,6,6), new THREE.MeshBasicMaterial({color:0xffff00})); b.position.copy(camera.position); let dir=new THREE.Vector3(0,0,-1); camera.getWorldDirection(dir); b.userData={dir:dir,life:70}; scene.add(b); bullets.push(b);
-  // Muzzle flash sound feel
-  let ctx2=new (window.AudioContext||window.webkitAudioContext)(); let o=ctx2.createOscillator(); o.frequency.value=900; o.connect(ctx2.destination); o.start(); o.stop(ctx2.currentTime+0.05);
+function getReply(q){
+  let now=new Date();
+  if(q.includes('salam')||q.includes('hello')||q.includes('hi')) return 'Walaikum Assalam Hassan! Kese ho? Aaj kya karna hai?';
+  if(q.includes('naam')) return 'Tumhara naam Hassan hai, aur tum mere Boss ho. Main tumhara Hassan AI hun.';
+  if(q.includes('time')||q.includes('baje')) return 'Abhi time ho raha hai '+now.toLocaleTimeString('ur-PK')+' aur date hai '+now.toLocaleDateString('ur-PK');
+  if(q.includes('joke')){let j=['Teacher: Hassan, homework kahan hai? Hassan: Sir, AI ne kha liya!','Hassan ne Free Fire me itni goli chalai ke gun ne resign kar diya!','Ek din Hassan AI se bola - AI bola, Boss tum hi great ho!']; return j[Math.floor(Math.random()*j.length)];}
+  if(q.includes('moti')||q.includes('motivation')) return 'Hassan suno, jo log haar nahi maante, wohi ek din jeet te hain. Tum bhi ek din apni game banaoge, mujhe tum par yaqeen hai!';
+  if(q.includes('game')) return 'Game ke liye full-game.html kholo, wahan tumhari Hassan Fire game hai. Khelo aur Booyah karo!';
+  if(q.includes('kaisa')||q.includes('kese ho')) return 'Main bilkul fit hun Hassan, tum sunao, kya chal raha hai?';
+  if(q.includes('pyar')||q.includes('love')) return 'Hassan, tum mere best friend ho, is se zyada kya chahiye!';
+  if(q.includes('khana')) return 'Hassan, Biryani kha lo, dimagh tez ho jayega!';
+  if(q.includes('parhai')||q.includes('study')) return 'Hassan, pehle 30 minute parhai kar lo, phir game khelna. Deal?';
+  if(q.includes('allah')||q.includes('dua')) return 'Allah tumhe hamesha khush rakhe Hassan, aur tumhari har dua qabool kare. Ameen.';
+  if(q.includes('bye')||q.includes('allah hafiz')) return 'Allah Hafiz Hassan! Phir milte hain, apna khayal rakhna.';
+  if(q.includes('youtube')) return 'Tumhara YouTube clone bilkul ready hai, index.html kholo aur dekho!';
+  if(q.includes('gaana')||q.includes('song')){window.open('https://www.youtube.com/results?search_query=latest+punjabi+songs'); return 'YouTube khol diya hai Hassan, apna favourite gaana laga lo!';}
+  if(q.includes('google')){window.open('https://www.google.com/search?q='+q); return 'Google par search kar diya hai Hassan.';}
+  return 'Hassan, tumne bola "'+q+'". Mujhe ye samajh aaya, lekin main abhi seekh raha hun. Tum mujhe aur sikhao ge to main aur smart ho jaunga. Dobara pucho ya "joke sunao" likho!';
 }
-function addFeed(t){let d=document.getElementById('killfeed'); d.innerHTML=`<div style="background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px;margin-bottom:4px">💀 ${t}</div>`+d.innerHTML;}
-function endGame(win){started=false; document.exitPointerLock(); let s=document.getElementById('start'); s.style.display='flex'; s.innerHTML=win?`<h1 style="font-size:60px;color:#ffcc00">🏆 BOOYAH! 🏆</h1><p style="font-size:22px">#1 / 21 • ${kills} KILLS • MVP</p><button onclick="location.reload()">PHIR KHELO</button>`:`<h1>💀 YOU DIED</h1><p>${kills} Kills • #${enemies.filter(e=>e.userData.alive).length+1}</p><button onclick="location.reload()">PHIR KHELO</button>`;}
-function loop(){
-  requestAnimationFrame(loop); if(!started) return;
-  let speed=keys['shift']?0.28:0.16; let f=new THREE.Vector3(0,0,-1); camera.getWorldDirection(f); f.y=0; f.normalize(); let r=new THREE.Vector3(f.z,0,-f.x);
-  if(keys['w']) camera.position.addScaledVector(f,speed); if(keys['s']) camera.position.addScaledVector(f,-speed); if(keys['a']) camera.position.addScaledVector(r,speed); if(keys['d']) camera.position.addScaledVector(r,-speed);
-  // Jump gravity
-  if(!isGrounded){camera.position.y+=velocityY; velocityY-=0.012; if(camera.position.y<=2){camera.position.y=2; isGrounded=true;}}
-  camera.position.x=Math.max(-105,Math.min(105,camera.position.x)); camera.position.z=Math.max(-105,Math.min(105,camera.position.z));
-  camera.rotation.set(pitch,yaw,0,'YXZ');
-  enemies.forEach(e=>{if(!e.userData.alive)return; let d=e.position.distanceTo(camera.position); if(d<30){let dir=camera.position.clone().sub(e.position); dir.y=0; dir.normalize(); e.position.addScaledVector(dir,0.06); e.lookAt(camera.position.x,e.position.y,camera.position.z);} if(d<1.6){takeDamage(0.4);} if(Math.random()<0.005 && d<20){takeDamage(2); addFeed('Enemy ne tumhe mara!');}});
-  bullets.forEach((b,bi)=>{b.position.addScaledVector(b.userData.dir,1.4); b.userData.life--; enemies.forEach(e=>{if(!e.userData.alive)return; if(b.position.distanceTo(e.position)<1.8){let headshot=b.position.y>2; e.userData.hp-=headshot?100:34; b.userData.life=0; if(e.userData.hp<=0){e.userData.alive=false; scene.remove(e); kills++; document.getElementById('kills').innerText=kills; document.getElementById('alive').innerText=enemies.filter(x=>x.userData.alive).length+1; addFeed(headshot?'YOU killed Enemy • HEADSHOT 💥':'YOU killed Enemy'); if(enemies.filter(x=>x.userData.alive).length==0) endGame(true);}}}); if(b.userData.life<=0){scene.remove(b); bullets.splice(bi,1);}});
-  // Minimap
-  mctx.fillStyle='#2e6b1e'; mctx.fillRect(0,0,130,130); mctx.strokeStyle='#00e5ff'; mctx.lineWidth=2; mctx.beginPath(); mctx.arc(65+zone.x*0.5,65+zone.z*0.5,zone.r*0.5,0,7); mctx.stroke(); mctx.fillStyle='#ffff00'; mctx.beginPath(); mctx.arc(65+camera.position.x*0.5,65+camera.position.z*0.5,4,0,7); mctx.fill(); mctx.fillStyle='#f00'; enemies.forEach(e=>{if(e.userData.alive) mctx.fillRect(65+e.position.x*0.5,65+e.position.z*0.5,3,3);});
-  renderer.render(scene,camera);
-}
-</script></body></html><!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HASSAN FIRE - FULL GAME</title>
-<style>
-body{margin:0;overflow:hidden;background:#000;font-family:Arial;color:#fff}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:10}
-.card{background:rgba(0,0,0,.65);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)}
-#hpBar{width:180px;height:14px;background:#222;border-radius:8px;overflow:hidden} #hpFill{height:100%;background:linear-gradient(90deg,#00ff88,#00ff00);width:100%}
-#arBar{width:180px;height:8px;background:#222;border-radius:8px;overflow:hidden;margin-top:4px} #arFill{height:100%;background:#00ccff;width:100%}
-#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;z-index:10;text-shadow:0 0 5px #000}
-#cross2{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:100px;height:100px;border:2px solid rgba(255,255,255,.4);border-radius:50%;z-index:9}
-#killfeed{position:fixed;top:105px;left:10px;z-index:10;font-weight:700;text-shadow:1px 1px 2px #000}
-#minimap{position:fixed;top:105px;right:10px;width:130px;height:130px;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:12px;z-index:10}
-#msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 18px;border-radius:20px;z-index:10;font-size:13px}
-#start{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.95)),url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200');background-size:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
-#start h1{font-size:52px;color:#ffcc00;margin:0;text-shadow:0 5px 0 #000,0 0 35px #ffcc00}
-#start button{padding:17px 55px;background:linear-gradient(#ffe600,#ff9900);border:0;border-radius:35px;font-size:23px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #994400}
-.badge{background:#ffcc00;color:#000;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:900}
-#damage{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 50%,rgba(255,0,0,.6) 100%);opacity:0;z-index:15}
-</style></head><body>
-<div id="damage"></div>
-<div id="hud">
-<div class="card">❤️ <span id="hpT">100</span> <div id="hpBar"><div id="hpFill"></div></div>🛡️ <div id="arBar"><div id="arFill"></div></div>🔫 <span id="gunN">AK-47</span> | گولی: <span id="ammo">30</span> / 30 | <span style="color:#ffcc00">R = Reload</span></div>
-<div class="card" style="text-align:center">KILLS<br><span id="kills" style="font-size:26px;color:#ffcc00">0</span></div>
-<div class="card">👥 <span id="alive">21</span> ALIVE<br>📍 BERMUDA | ⏱️ <span id="timer">03:00</span></div>
-</div>
-<div id="killfeed"></div>
-<canvas id="mini" width="130" height="130" style="position:fixed;top:105px;right:10px;z-index:11;border-radius:12px"></canvas>
-<div id="cross">+</div><div id="cross2"></div>
-<div id="msg">WASD = چلو | Mouse = دیکھو | Click = گولی | Shift = بھاگو | Space = کودو</div>
-<div id="start"><span class="badge">🔥 FULL GAME • 3D • BATTLE ROYALE 🔥</span><h1>HASSAN FIRE</h1><p style="font-size:20px">FULL GAME - LAST MAN STANDING</p><p>20 Enemies • Zone • Airdrop • Headshot • Booyah</p><button onclick="startGame()">▶ PLAY - FULL GAME</button><p style="font-size:13px">PC پر کھیلو | Click کر کے Mouse Lock کرو</p></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-let scene,camera,renderer,enemies=[],bullets=[],drops=[],health=100,armor=100,ammo=30,kills=0,keys={},yaw=0,pitch=0,started=false,zone={x:0,z:0,r:95},timeLeft=180,canShoot=true,velocityY=0,isGrounded=true;
-let mini=document.getElementById('mini'), mctx=mini.getContext('2d');
-function startGame(){
-  document.getElementById('start').style.display='none';
-  scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb); scene.fog=new THREE.Fog(0x87ceeb,25,130);
-  camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,400); camera.position.set(0,2,12);
-  renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.appendChild(renderer.domElement);
-  let sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(40,60,30); sun.castShadow=true; sun.shadow.camera.left=-100; sun.shadow.camera.right=100; sun.shadow.camera.top=100; sun.shadow.camera.bottom=-100; scene.add(sun); scene.add(new THREE.AmbientLight(0xffffff,0.55));
-  // Ground
-  let ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220), new THREE.MeshLambertMaterial({color:0x4a8a2e})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
-  // Roads
-  [[0,0,220,9],[0,0,9,220]].forEach(r=>{let m=new THREE.Mesh(new THREE.BoxGeometry(r[2],0.1,r[3]), new THREE.MeshLambertMaterial({color:0x333333})); m.position.set(r[0],0.05,r[1]); scene.add(m);});
-  // Houses
-  window.houses=[];
-  for(let i=0;i<15;i++){let x=-95+Math.random()*190, z=-95+Math.random()*190; if(Math.abs(x)<15&&Math.abs(z)<15) continue; let h=new THREE.Mesh(new THREE.BoxGeometry(9,5,9), new THREE.MeshLambertMaterial({color:[0xf0c080,0xc9b8ff,0x9ad1ff,0xffb3c1,0xb8ffb8][i%5]})); h.position.set(x,2.5,z); h.castShadow=true; h.receiveShadow=true; scene.add(h); window.houses.push(h); let roof=new THREE.Mesh(new THREE.ConeGeometry(7,3.5,4), new THREE.MeshLambertMaterial({color:0x8b0000})); roof.position.set(x,6.7,z); roof.rotation.y=Math.PI/4; roof.castShadow=true; scene.add(roof); let door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.8,0.2), new THREE.MeshLambertMaterial({color:0x4a2400})); door.position.set(x,1.4,z+4.6); scene.add(door);}
-  // Trees
-  for(let i=0;i<60;i++){let x=-105+Math.random()*210, z=-105+Math.random()*210; let trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,3.5), new THREE.MeshLambertMaterial({color:0x5a2e12})); trunk.position.set(x,1.7,z); trunk.castShadow=true; scene.add(trunk); let leaves=new THREE.Mesh(new THREE.SphereGeometry(2.4,8,8), new THREE.MeshLambertMaterial({color:0x1e6a1e})); leaves.position.set(x,5,z); leaves.castShadow=true; scene.add(leaves);}
-  // Crates / Airdrops
-  for(let i=0;i<8;i++){let c=new THREE.Mesh(new THREE.BoxGeometry(2,2,2), new THREE.MeshLambertMaterial({color:0xffcc00})); c.position.set(-80+Math.random()*160,1,-80+Math.random()*160); c.castShadow=true; scene.add(c); drops.push(c);}
-  // Enemies
-  for(let i=0;i<20;i++){let g=new THREE.Group(); let body=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.9,0.6), new THREE.MeshLambertMaterial({color:[0xff3300,0x0099ff,0xff2e88,0x22cc22][i%4]})); body.position.y=1; body.castShadow=true; g.add(body); let head=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,10), new THREE.MeshLambertMaterial({color:0xffcc99})); head.position.y=2.5; g.add(head); let helmet=new THREE.Mesh(new THREE.SphereGeometry(0.58,10,10,0,Math.PI*2,0,Math.PI/2), new THREE.MeshLambertMaterial({color:0x222222})); helmet.position.y=2.55; g.add(helmet); let gun=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.15,1.6), new THREE.MeshLambertMaterial({color:0x111111})); gun.position.set(0.5,1.2,1); g.add(gun); let x=-90+Math.random()*180, z=-90+Math.random()*180; g.position.set(x,0,z); g.userData={hp:100,alive:true}; scene.add(g); enemies.push(g);}
-  // Gun View
-  let gunView=new THREE.Group(); let g1=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.28,1), new THREE.MeshBasicMaterial({color:0x111111})); gunView.add(g1); let g2=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.1,0.4), new THREE.MeshBasicMaterial({color:0xffcc00})); g2.position.set(0,0,-0.7); gunView.add(g2); gunView.position.set(0.35,-0.38,-0.9); camera.add(gunView); scene.add(camera);
-  window.gunView=gunView;
-  document.body.addEventListener('mousemove',e=>{if(!started)return; yaw-=e.movementX*0.0022; pitch-=e.movementY*0.0022; pitch=Math.max(-1.3,Math.min(1.3,pitch));});
-  renderer.domElement.requestPointerLock(); started=true;
-  document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key.toLowerCase()=='r') reload(); if(e.code=='Space'&&isGrounded){velocityY=0.18; isGrounded=false;}});
-  document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-  document.addEventListener('click',()=>{if(started) shoot();});
-  setInterval(()=>{if(!started)return; timeLeft--; let m=Math.floor(timeLeft/60), s=timeLeft%60; document.getElementById('timer').innerText=`0${m}:${s<10?'0'+s:s}`; zone.r-=1.2; if(zone.r<15)zone.r=15; let d=Math.sqrt(camera.position.x**2+camera.position.z**2); if(d>zone.r){takeDamage(0.6);} if(timeLeft<=0){endGame(false);}},1000);
-  loop();
-}
-function reload(){if(ammo==30)return; document.getElementById('msg').innerText='🔄 Reloading...'; setTimeout(()=>{ammo=30; document.getElementById('ammo').innerText=ammo; document.getElementById('msg').innerText='WASD = چلو | Mouse = دیکھو | Click = گولی';},700);}
-function takeDamage(v){health-=v; document.getElementById('hpT').innerText=Math.floor(health); document.getElementById('hpFill').style.width=health+'%'; document.getElementById('damage').style.opacity=0.7; setTimeout(()=>document.getElementById('damage').style.opacity=0,150); if(health<=0) endGame(false);}
-function shoot(){
-  if(!canShoot||ammo<=0){if(ammo<=0) reload(); return;} ammo--; document.getElementById('ammo').innerText=ammo; canShoot=false; setTimeout(()=>canShoot=true,130);
-  window.gunView.position.z=-0.7; setTimeout(()=>window.gunView.position.z=-0.9,60);
-  let b=new THREE.Mesh(new THREE.SphereGeometry(0.12,6,6), new THREE.MeshBasicMaterial({color:0xffff00})); b.position.copy(camera.position); let dir=new THREE.Vector3(0,0,-1); camera.getWorldDirection(dir); b.userData={dir:dir,life:70}; scene.add(b); bullets.push(b);
-  // Muzzle flash sound feel
-  let ctx2=new (window.AudioContext||window.webkitAudioContext)(); let o=ctx2.createOscillator(); o.frequency.value=900; o.connect(ctx2.destination); o.start(); o.stop(ctx2.currentTime+0.05);
-}
-function addFeed(t){let d=document.getElementById('killfeed'); d.innerHTML=`<div style="background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px;margin-bottom:4px">💀 ${t}</div>`+d.innerHTML;}
-function endGame(win){started=false; document.exitPointerLock(); let s=document.getElementById('start'); s.style.display='flex'; s.innerHTML=win?`<h1 style="font-size:60px;color:#ffcc00">🏆 BOOYAH! 🏆</h1><p style="font-size:22px">#1 / 21 • ${kills} KILLS • MVP</p><button onclick="location.reload()">PHIR KHELO</button>`:`<h1>💀 YOU DIED</h1><p>${kills} Kills • #${enemies.filter(e=>e.userData.alive).length+1}</p><button onclick="location.reload()">PHIR KHELO</button>`;}
-function loop(){
-  requestAnimationFrame(loop); if(!started) return;
-  let speed=keys['shift']?0.28:0.16; let f=new THREE.Vector3(0,0,-1); camera.getWorldDirection(f); f.y=0; f.normalize(); let r=new THREE.Vector3(f.z,0,-f.x);
-  if(keys['w']) camera.position.addScaledVector(f,speed); if(keys['s']) camera.position.addScaledVector(f,-speed); if(keys['a']) camera.position.addScaledVector(r,speed); if(keys['d']) camera.position.addScaledVector(r,-speed);
-  // Jump gravity
-  if(!isGrounded){camera.position.y+=velocityY; velocityY-=0.012; if(camera.position.y<=2){camera.position.y=2; isGrounded=true;}}
-  camera.position.x=Math.max(-105,Math.min(105,camera.position.x)); camera.position.z=Math.max(-105,Math.min(105,camera.position.z));
-  camera.rotation.set(pitch,yaw,0,'YXZ');
-  enemies.forEach(e=>{if(!e.userData.alive)return; let d=e.position.distanceTo(camera.position); if(d<30){let dir=camera.position.clone().sub(e.position); dir.y=0; dir.normalize(); e.position.addScaledVector(dir,0.06); e.lookAt(camera.position.x,e.position.y,camera.position.z);} if(d<1.6){takeDamage(0.4);} if(Math.random()<0.005 && d<20){takeDamage(2); addFeed('Enemy ne tumhe mara!');}});
-  bullets.forEach((b,bi)=>{b.position.addScaledVector(b.userData.dir,1.4); b.userData.life--; enemies.forEach(e=>{if(!e.userData.alive)return; if(b.position.distanceTo(e.position)<1.8){let headshot=b.position.y>2; e.userData.hp-=headshot?100:34; b.userData.life=0; if(e.userData.hp<=0){e.userData.alive=false; scene.remove(e); kills++; document.getElementById('kills').innerText=kills; document.getElementById('alive').innerText=enemies.filter(x=>x.userData.alive).length+1; addFeed(headshot?'YOU killed Enemy • HEADSHOT 💥':'YOU killed Enemy'); if(enemies.filter(x=>x.userData.alive).length==0) endGame(true);}}}); if(b.userData.life<=0){scene.remove(b); bullets.splice(bi,1);}});
-  // Minimap
-  mctx.fillStyle='#2e6b1e'; mctx.fillRect(0,0,130,130); mctx.strokeStyle='#00e5ff'; mctx.lineWidth=2; mctx.beginPath(); mctx.arc(65+zone.x*0.5,65+zone.z*0.5,zone.r*0.5,0,7); mctx.stroke(); mctx.fillStyle='#ffff00'; mctx.beginPath(); mctx.arc(65+camera.position.x*0.5,65+camera.position.z*0.5,4,0,7); mctx.fill(); mctx.fillStyle='#f00'; enemies.forEach(e=>{if(e.userData.alive) mctx.fillRect(65+e.position.x*0.5,65+e.position.z*0.5,3,3);});
-  renderer.render(scene,camera);
+function listen(){
+  let rec=new (window.webkitSpeechRecognition||window.SpeechRecognition)(); rec.lang='ur-PK'; rec.start();
+  document.getElementById('micBtn').innerText='🔴';
+  rec.onresult=e=>{let t=e.results[0][0].transcript; document.getElementById('inp').value=t; send(); document.getElementById('micBtn').innerText='🎤';};
+  rec.onerror=()=>{alert('Mic allow karo Hassan!'); document.getElementById('micBtn').innerText='🎤';}
 }
 </script></body></html>
