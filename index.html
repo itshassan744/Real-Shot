@@ -1,71 +1,44 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HASSAN AI - Your Assistant</title>
+<title>HASSAN AI - Real AI</title>
 <style>
-body{margin:0;background:#020617;color:#fff;font-family:Arial;overflow:hidden}
-.top{padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:20px;font-weight:900} .logo b{color:#00e5ff}
-#circle{width:150px;height:150px;border-radius:50%;margin:25px auto;background:radial-gradient(circle,#00e5ff,#0055ff);display:flex;align-items:center;justify-content:center;font-size:55px;box-shadow:0 0 50px #00e5ff;animation:pulse 2s infinite}
-@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
-#chat{height:38vh;overflow:auto;padding:0 16px}
-.msg{padding:10px 14px;border-radius:16px;margin:8px 0;max-width:85%;line-height:1.4}
+body{margin:0;background:#020617;color:#fff;font-family:Arial}
+.top{padding:14px;display:flex;justify-content:space-between}
+#chat{height:60vh;overflow:auto;padding:0 14px}
+.msg{padding:11px 14px;border-radius:16px;margin:8px 0;max-width:88%;line-height:1.5;white-space:pre-wrap}
 .me{background:#00e5ff;color:#000;margin-left:auto}
 .ai{background:#1e293b}
-.inputRow{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:12px;background:#0f172a}
-.inputRow input{flex:1;padding:13px;border-radius:25px;border:0;outline:none;font-size:16px}
-.inputRow button{width:50px;height:50px;border-radius:50%;border:0;font-size:20px;cursor:pointer}
-#micBtn{background:#ffcc00} #sendBtn{background:#00e5ff}
-.quick{display:flex;gap:8px;padding:0 16px;overflow:auto;white-space:nowrap}
-.quick button{padding:8px 14px;border-radius:20px;border:1px solid #333;background:#1e293b;color:#fff}
+.row{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px;background:#0f172a}
+.row input{flex:1;padding:13px;border-radius:25px;border:0;outline:none}
+.row button{padding:12px 18px;border-radius:25px;border:0;background:#00e5ff;font-weight:900}
+#keyBox{padding:10px 14px;background:#1e293b}
+#keyBox input{width:100%;padding:10px;border-radius:10px;border:0;margin-top:6px}
 </style></head><body>
-<div class="top"><div class="logo">🤖 HASSAN <b>AI</b></div><div>● Online</div></div>
-<div id="circle">🤖</div>
-<div style="text-align:center"><h2 style="margin:0">Assalam-o-Alaikum Hassan!</h2><p style="color:#aaa">Main tumhara Personal AI Assistant hun</p></div>
-<div class="quick">
-<button onclick="ask('time batao')">⏰ Time</button>
-<button onclick="ask('joke sunao')">😂 Joke</button>
-<button onclick="ask('mera naam kya hai')">👤 Mera Naam</button>
-<button onclick="ask('game banao')">🎮 Game</button>
-<button onclick="ask('moti batao')">💡 Motivation</button>
-</div>
-<div id="chat"><div class="msg ai">Hello Hassan! Main tumhara AI hun. Neeche likho ya Mic dabake bolo. Main tumhari har baat ka jawab dunga.</div></div>
-<div class="inputRow"><button id="micBtn" onclick="listen()">🎤</button><input id="inp" placeholder="Hassan AI se kuch pucho..." onkeydown="if(event.key==='Enter')send()"><button id="sendBtn" onclick="send()">➤</button></div>
+<div class="top"><b>🤖 HASSAN AI</b><span>● Real AI Online</span></div>
+<div id="keyBox">🔑 اپنی Free Gemini API Key یہاں ڈالو (ایک بار):<input id="apiKey" placeholder="AIza... paste karo" onchange="localStorage.setItem('hassan_key',this.value)"></div>
+<div id="chat"><div class="msg ai">Assalam-o-Alaikum! Main Hassan AI hun, bilkul Meta AI jaisa. Kuch bhi pucho, main AI se jawab dunga. Tumhara naam kya hai?</div></div>
+<div class="row"><input id="inp" placeholder="Kuch bhi pucho Hassan AI se..." onkeydown="if(event.key==='Enter')send()"><button onclick="send()">➤</button></div>
 <script>
+document.getElementById('apiKey').value=localStorage.getItem('hassan_key')||'';
 let chat=document.getElementById('chat');
-function speak(t){let u=new SpeechSynthesisUtterance(t); u.lang='ur-PK'; u.rate=1; speechSynthesis.speak(u);}
-function addMsg(t,who){let d=document.createElement('div'); d.className='msg '+who; d.innerText=t; chat.appendChild(d); chat.scrollTop=chat.scrollHeight;}
-function ask(q){document.getElementById('inp').value=q; send();}
-function send(){
-  let q=document.getElementById('inp').value.trim(); if(!q) return;
-  addMsg(q,'me'); document.getElementById('inp').value='';
-  setTimeout(()=>{
-    let a=getReply(q.toLowerCase());
-    addMsg(a,'ai'); speak(a);
-  },400);
-}
-function getReply(q){
-  let now=new Date();
-  if(q.includes('salam')||q.includes('hello')||q.includes('hi')) return 'Walaikum Assalam Hassan! Kese ho? Aaj kya karna hai?';
-  if(q.includes('naam')) return 'Tumhara naam Hassan hai, aur tum mere Boss ho. Main tumhara Hassan AI hun.';
-  if(q.includes('time')||q.includes('baje')) return 'Abhi time ho raha hai '+now.toLocaleTimeString('ur-PK')+' aur date hai '+now.toLocaleDateString('ur-PK');
-  if(q.includes('joke')){let j=['Teacher: Hassan, homework kahan hai? Hassan: Sir, AI ne kha liya!','Hassan ne Free Fire me itni goli chalai ke gun ne resign kar diya!','Ek din Hassan AI se bola - AI bola, Boss tum hi great ho!']; return j[Math.floor(Math.random()*j.length)];}
-  if(q.includes('moti')||q.includes('motivation')) return 'Hassan suno, jo log haar nahi maante, wohi ek din jeet te hain. Tum bhi ek din apni game banaoge, mujhe tum par yaqeen hai!';
-  if(q.includes('game')) return 'Game ke liye full-game.html kholo, wahan tumhari Hassan Fire game hai. Khelo aur Booyah karo!';
-  if(q.includes('kaisa')||q.includes('kese ho')) return 'Main bilkul fit hun Hassan, tum sunao, kya chal raha hai?';
-  if(q.includes('pyar')||q.includes('love')) return 'Hassan, tum mere best friend ho, is se zyada kya chahiye!';
-  if(q.includes('khana')) return 'Hassan, Biryani kha lo, dimagh tez ho jayega!';
-  if(q.includes('parhai')||q.includes('study')) return 'Hassan, pehle 30 minute parhai kar lo, phir game khelna. Deal?';
-  if(q.includes('allah')||q.includes('dua')) return 'Allah tumhe hamesha khush rakhe Hassan, aur tumhari har dua qabool kare. Ameen.';
-  if(q.includes('bye')||q.includes('allah hafiz')) return 'Allah Hafiz Hassan! Phir milte hain, apna khayal rakhna.';
-  if(q.includes('youtube')) return 'Tumhara YouTube clone bilkul ready hai, index.html kholo aur dekho!';
-  if(q.includes('gaana')||q.includes('song')){window.open('https://www.youtube.com/results?search_query=latest+punjabi+songs'); return 'YouTube khol diya hai Hassan, apna favourite gaana laga lo!';}
-  if(q.includes('google')){window.open('https://www.google.com/search?q='+q); return 'Google par search kar diya hai Hassan.';}
-  return 'Hassan, tumne bola "'+q+'". Mujhe ye samajh aaya, lekin main abhi seekh raha hun. Tum mujhe aur sikhao ge to main aur smart ho jaunga. Dobara pucho ya "joke sunao" likho!';
-}
-function listen(){
-  let rec=new (window.webkitSpeechRecognition||window.SpeechRecognition)(); rec.lang='ur-PK'; rec.start();
-  document.getElementById('micBtn').innerText='🔴';
-  rec.onresult=e=>{let t=e.results[0][0].transcript; document.getElementById('inp').value=t; send(); document.getElementById('micBtn').innerText='🎤';};
-  rec.onerror=()=>{alert('Mic allow karo Hassan!'); document.getElementById('micBtn').innerText='🎤';}
+function add(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+async function send(){
+  let q=document.getElementById('inp').value.trim(); if(!q)return;
+  add(q,'me'); document.getElementById('inp').value='';
+  let key=localStorage.getItem('hassan_key');
+  if(!key){add('Pehle upar API Key daalo Hassan, phir main Real AI jaisa jawab dunga. Key Google AI Studio se free milti hai.','ai');return;}
+  let load=add('Sooch raha hun...','ai');
+  try{
+    let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:"Tum Hassan AI ho, ek dost jaisa funny aur helpful AI assistant. User ka naam Hassan hai. Urdu + Roman Urdu me jawab do, pyar se. Sawal: "+q}]}]})});
+    let data=await res.json();
+    let ans=data.candidates?.[0]?.content?.parts?.[0]?.text||'Yar thora masla ho gaya, dobara pucho.';
+    load.innerText=ans;
+    let u=new SpeechSynthesisUtterance(ans); u.lang='ur-PK'; speechSynthesis.speak(u);
+  }catch(e){load.innerText='Internet ya Key me masla hai Hassan, dobara try karo.';}
 }
 </script></body></html>
+
+
+
+
+
